@@ -5,7 +5,7 @@ export class Camera {
   tall() { return clamp((1.15 - this.cam.aspect) / 0.6); }
   shake(v) { this.tr = Math.min(1, this.tr + v * (this.calm ? 0.25 : 1)); }
   snap(p) { this.yaw = p.yaw + Math.PI; this.pitch = 0.3; this.f.set(p.x, p.y + 0.9, p.z); this.gy = p.y; this.cut = true; this.man = 0; this.d = this.goal(); }
-  goal() { return lerp(7.2, 8.6, this.tall()) * this.zoom; }
+  goal() { return lerp(6.5, 7.8, this.tall()) * this.zoom; }
   // shows something for a moment: a chime appearing, a gate opening
   show(x, y, z, time = 2.2, o = {}) { this.shot = { x, y, z, t: 0, T: time, ...o }; }
   update(dt, p, i, col, o = {}) {
