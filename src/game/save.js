@@ -1,6 +1,6 @@
 import { fresh, clean, merge, niceName, nameKey } from './keep.js'; import { ROOMS } from '../net/where.js';
 export const store = { get(k, d) { try { const v = localStorage.getItem('wt.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('wt.' + k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem('wt.' + k); } catch {} } };
-const KEYS = Object.keys(fresh()), pick = (s) => { const o = {}; for (const k of KEYS) o[k] = s[k]; return o; };
+const KEYS = Object.keys(fresh()); export const pick = (s) => { const o = {}; for (const k of KEYS) o[k] = s[k]; return o; };
 // Progress. It is always kept on this device. With a player name it is also kept online at resting points, so that it can go on anywhere.
 export class Save {
   constructor(name, url) { this.name = niceName(name); this.slot = this.name && this.name !== 'main' ? 'n.' + nameKey(this.name) : 'main'; const s = store.get('save.' + this.slot); Object.assign(this, clean(s)); this.isNew = !s; this.away = ''; Object.defineProperty(this, 'url', { value: url ?? ROOMS.replace(/^ws/, 'http') }); }
