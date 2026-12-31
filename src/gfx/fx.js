@@ -1,0 +1,38 @@
+import * as THREE from 'three'; import { U, NOISE } from './surface.js'; import { TONE } from './paint.js';
+// Particles from one fixed pool, soft glows, and the shade right under a character that shows where it will land.
+export const S = { PUFF: 0, STAR: 1, DROP: 2, CHIP: 3, FLUFF: 4, PETAL: 5, RING: 6, NOTE: 7, HEART: 8 };
+const QUAD = () => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; };
+export class Particles {
+  constructor(n, scene) {
+    this.n = n; this.i = 0; const g = QUAD(), A = (k, s) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a; }; this.a = A('ip', 4); this.b = A('ic', 4); this.c = A('ik', 4); this.P = Array.from({ length: n }, () => ({ l: 0 })); g.instanceCount = 0;
+    this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { ...U },
+      vertexShader: 'attribute vec4 ip,ic,ik; varying vec2 vP; varying vec4 vC,vK; varying vec3 vW; void main(){ vP=position.xy; vC=ic; vK=ik; vec4 c=viewMatrix*vec4(ip.xyz,1.); float a=ik.x>5.5&&ik.x<6.5?0.:ik.x>6.5?sin(ik.y)*.3:ik.y,s=sin(a),k=cos(a); vec2 q=position.xy*ip.w; if(ik.x>1.5&&ik.x<2.5) q*=vec2(.6,1.3); if(ik.x>4.5&&ik.x<5.5) q.x*=abs(sin(ik.y*1.3))*.9+.15; if(ik.x>5.5&&ik.x<6.5&&ik.z>1.5){ c=viewMatrix*vec4(ip.xyz+vec3(q.x,0.,-q.y),1.); } else c.xy+=mat2(k,s,-s,k)*q; vW=ip.xyz; gl_Position=projectionMatrix*c; }',
+      fragmentShader: `varying vec2 vP; varying vec4 vC,vK; varying vec3 vW; uniform vec3 uCam; uniform float uTime; ${NOISE}${TONE} void main(){ float r=length(vP),t=vK.x,a=0.; vec3 c=vC.rgb; float b=1.;
+        if(t<.5){ float an=atan(vP.y,vP.x+1e-5); float n=.5+.5*sin(an*5.+vK.w*20.+uTime*.7); float e=r+.10*n*n; a=smoothstep(1.,.90,e)*.9*min(1.,vC.a*2.2); c=mix(c,vec3(1.),.25)*mix(vec3(.80,.87,.96),vec3(1.),smoothstep(.10,.22,vP.y*.5+.25-e*.2+n*.2)); b=0.; }
+        else if(t<1.5){ float s=.20/max(.05,abs(vP.x)*abs(vP.y)*14.+r*.55); a=step(1.-r*.4,s)*step(r,1.); c=mix(c,vec3(1.),.35); } else if(t<2.5){ a=step(r,.9); c=mix(c,vec3(1.),.5*step(length(vP-vec2(-.25,.3)),.35)); } else if(t<3.5){ a=step(max(abs(vP.x)*1.5,abs(vP.y)),.9); }
+        else if(t<4.5){ a=step(length(vP*vec2(1.,1.9)),.9)*.95; } else if(t<5.5){ a=step(length(vP*vec2(1.,1.35+vP.x*.5)),.92); c=mix(c,vec3(1.),.35*step(.0,vP.y)); } else if(t<6.5){ a=smoothstep(.10,.06,abs(r-.86))*.95; }
+        else if(t<7.5){ vec2 q=vP*1.05; float h=length((q-vec2(-.18,-.52))*vec2(1.,1.35)); float st=step(abs(q.x-.12),.075)*step(-.5,q.y)*step(q.y,.75); float fl=step(abs(q.y-.62+(q.x-.12)*.7),.13)*step(.1,q.x)*step(q.x,.62); a=max(step(h,.34),max(st,fl)); }
+        else { vec2 q=vP*1.15; q.y=q.y*1.05+.12-abs(q.x)*.62; a=step(length(q),.78); c=mix(c,vec3(1.),.6*step(length(vP-vec2(-.32,.34)),.16)); }
+        a*=b>.5?vC.a:1.; if(a<.02) discard; float g=clamp(vK.z,0.,1.); c=mix(c*mix(vec3(1.),uShB,uDark),c*(1.+g*1.2),g); c=veil(c,length(vW-uCam)); gl_FragColor=vec4(min(c,vec3(2.4))*a,a*(1.-g*.6)); }` })); this.m.frustumCulled = false; this.m.renderOrder = 8; scene.add(this.m); this.col = new THREE.Color();
+  }
+  add(o) { const p = this.P[this.i]; this.i = (this.i + 1) % this.n; p.s = o.s || 0; p.x = o.x; p.y = o.y; p.z = o.z; p.vx = o.vx || 0; p.vy = o.vy || 0; p.vz = o.vz || 0; p.r = o.size || 0.1; p.grow = o.grow || 0; p.L = p.l = o.life || 0.6; p.g = o.g || 0; p.drag = o.drag || 0; p.rot = o.rot ?? Math.random() * 6.28; p.spin = o.spin || 0; p.a = o.a ?? 1; p.add = o.add || 0; p.k = Math.random(); p.floor = o.floor; const c = this.col.set(o.color ?? 0xffffff), k = o.k ?? 1; p.cr = c.r * k; p.cg = c.g * k; p.cb = c.b * k; }
+  burst(n, f) { for (let i = 0; i < n; i++) this.add(f(i)); }
+  clear() { for (const p of this.P) p.l = 0; }
+  update(dt) {
+    const A = this.a.array, B = this.b.array, C = this.c.array; let n = 0;
+    for (const p of this.P) { if (p.l <= 0) continue; p.l -= dt; if (p.l <= 0) continue; p.vy -= p.g * dt; if (p.drag) { const k = Math.exp(-p.drag * dt); p.vx *= k; p.vy *= k; p.vz *= k; } p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.floor !== undefined && p.y < p.floor) { p.y = p.floor; p.vy *= -0.35; p.vx *= 0.6; p.vz *= 0.6; } p.r += p.grow * dt; p.rot += p.spin * dt;
+      const t = p.l / p.L, i = n * 4; A[i] = p.x; A[i + 1] = p.y; A[i + 2] = p.z; A[i + 3] = p.r * Math.min(1, (1 - t) * 9 + 0.35) * Math.min(1, t * 3.2 + 0.1); B[i] = p.cr; B[i + 1] = p.cg; B[i + 2] = p.cb; B[i + 3] = p.a * Math.min(1, t * 2.4); C[i] = p.s; C[i + 1] = p.rot; C[i + 2] = p.add; C[i + 3] = p.k; n++; }
+    this.m.geometry.instanceCount = n; this.m.visible = n > 0; if (n) this.a.needsUpdate = this.b.needsUpdate = this.c.needsUpdate = true;
+  }
+}
+export function makeHalos(n, scene) {
+  const g = QUAD(), p = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), c = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); p.setUsage(THREE.DynamicDrawUsage); c.setUsage(THREE.DynamicDrawUsage); g.setAttribute('ip', p); g.setAttribute('ic', c); g.instanceCount = 0;
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...U }, vertexShader: 'attribute vec4 ip,ic; varying vec2 vP; varying vec4 vC; varying float vF; uniform vec3 uCam; void main(){ vP=position.xy; vC=ic; float d=length(ip.xyz-uCam); vF=exp(-d*.012); vec4 c=viewMatrix*vec4(ip.xyz,1.); c.xy+=position.xy*ip.w; c.z+=.3; gl_Position=projectionMatrix*c; }', fragmentShader: 'varying vec2 vP; varying vec4 vC; varying float vF; void main(){ float r=length(vP); float k=(smoothstep(1.,.92,r)*.16+smoothstep(.62,.5,r)*.16+exp(-r*r*9.)*.35)*smoothstep(1.,.9,r); gl_FragColor=vec4(vC.rgb*k*vF,1.); }' })); m.frustumCulled = false; m.renderOrder = 7; scene.add(m); let i = 0;
+  return { m, begin() { i = 0; }, add(x, y, z, r, col, k = 1) { if (i >= n) return; p.setXYZW(i, x, y, z, r); c.setXYZW(i, col.r * k, col.g * k, col.b * k, 0); i++; }, end() { g.instanceCount = i; m.visible = i > 0; p.needsUpdate = c.needsUpdate = true; } };
+}
+// round shades: under the cat, creatures and things in the air
+export function makeShades(n, scene) {
+  const g = QUAD(), p = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), c = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); p.setUsage(THREE.DynamicDrawUsage); c.setUsage(THREE.DynamicDrawUsage); g.setAttribute('ip', p); g.setAttribute('in3', c); g.instanceCount = 0;
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, uniforms: { ...U }, vertexShader: 'attribute vec4 ip,in3; varying vec2 vP; varying float vA; void main(){ vP=position.xy; vA=in3.w; vec3 n=in3.xyz, x=normalize(cross(n,vec3(0.,0.,1.))+vec3(1e-5,0.,0.)), z=cross(x,n); gl_Position=projectionMatrix*viewMatrix*vec4(ip.xyz+n*.03+(x*position.x+z*position.y)*ip.w,1.); }', fragmentShader: 'varying vec2 vP; varying float vA; void main(){ float r=length(vP); gl_FragColor=vec4(.05,.05,.14,vA*(smoothstep(1.,.84,r)*.62+smoothstep(.6,.3,r)*.25)); }' })); m.frustumCulled = false; m.renderOrder = 1; scene.add(m); let i = 0;
+  return { m, begin() { i = 0; }, add(x, y, z, r, a = 0.5, nx = 0, ny = 1, nz = 0) { if (i >= n) return; p.setXYZW(i, x, y, z, r); c.setXYZW(i, nx, ny, nz, a); i++; }, end() { g.instanceCount = i; m.visible = i > 0; p.needsUpdate = c.needsUpdate = true; } };
+}

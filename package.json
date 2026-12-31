@@ -1,0 +1,20 @@
+{
+  "name": "windchime-tails",
+  "version": "1.0.0",
+  "description": "Windchime Tails: three cats bring the wind back to their island. A hand-painted 3D adventure for the browser.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^6.0.1",
+    "@fontsource/cherry-bomb-one": "^6.0.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  },
+  "private": true,
+  "type": "module"
+}
