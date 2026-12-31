@@ -47,19 +47,19 @@ export const RES = { value: new THREE.Vector2(1280, 720) };
 const SKYT = /* glsl */`uniform sampler2D tSky; uniform vec3 uZen; vec3 skyAt(vec3 d,float lo){ float e=asin(clamp(d.y,-1.,1.))*57.29578, a=atan(d.x,-d.z)*57.29578; vec3 c=textureLod(tSky,vec2(a/360.+.5,1.-clamp(e,lo,44.7)/45.),0.).rgb; return mix(c,uZen,smoothstep(38.,60.,e)); }`;
 export function skyMaterial(sky) {
   return new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...U, ...sky }, vertexShader: 'varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; gl_Position.z=p.w*.99999; }',
-    fragmentShader: `varying vec3 vD; ${SKYT} void main(){ gl_FragColor=vec4(skyAt(normalize(vD),.05),1.); }` });
+    fragmentShader: `varying vec3 vD; uniform vec3 uVeil; ${SKYT} void main(){ vec3 d=normalize(vD); gl_FragColor=vec4(mix(skyAt(d,.05),uVeil,smoothstep(.022,-.012,d.y)),1.); }` });
 }
 // sea, tea and ponds: bands of colour, the clouds upside down in long strokes, white crests
 export function waterMaterial(sky, c = {}) {
   const col = (h) => ({ value: new THREE.Color(h) }); return new THREE.ShaderMaterial({ uniforms: { ...U, ...sky, cDeep: col(c.deep ?? 0x2b8bab), cMid: col(c.mid ?? 0x43adc0), cLite: col(c.lite ?? 0x7fd6d2), cFoam: col(c.foam ?? 0xf6fffc), uMir: { value: c.mirror ?? 0.62 }, uShore: { value: c.shore || new THREE.Texture() }, uShoreB: { value: new THREE.Vector4(...(c.bounds || [0, 0, 1, 1])) }, uHasS: { value: c.shore ? 1 : 0 } }, vertexShader: 'varying vec3 vW; uniform float uTime; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
     fragmentShader: `varying vec3 vW; uniform float uTime,uMir,uHasS; uniform vec3 uCam,cDeep,cMid,cLite,cFoam; uniform sampler2D uShore; uniform vec4 uShoreB; ${NOISE}${TONE}${SKYT}
-      void main(){ vec2 p=vW.xz*.42; vec3 V=vW-uCam; float d=length(V); vec3 D=V/max(d,.001); float lod=clamp(20./d,.05,1.); vec2 q=p*vec2(.55,1.5)*max(lod,.12);
-        float a=vn2(q+vec2(uTime*.10,uTime*.16)), b=vn2(q*2.7+vec2(-uTime*.22,uTime*.18)+a); float w=a*.6+b*.4; vec3 c=mix(cDeep,cMid,smoothstep(.36,.44,w)); c=mix(c,cLite,smoothstep(.60,.66,w)*.75);
+      void main(){ vec2 p=vW.xz*.42; vec3 V=vW-uCam; float d=length(V); vec3 D=V/max(d,.001); vec2 q=p*vec2(.55,1.5); float fa=smoothstep(26.,80.,d), fb=smoothstep(110.,300.,d);
+        float a=vn2(q+vec2(uTime*.10,uTime*.16)), b=vn2(q*2.7+vec2(-uTime*.22,uTime*.18)+a); if(fa>0.){ vec2 q2=q*.27; float a2=vn2(q2+vec2(uTime*.05,uTime*.08)); a=mix(a,a2,fa); b=mix(b,vn2(q2*2.7+vec2(-uTime*.1,uTime*.09)+a2),fa); } a=mix(a,.52,fb); b=mix(b,.45,fb); float w=a*.6+b*.4; vec3 c=mix(cDeep,cMid,smoothstep(.36,.44,w)); c=mix(c,cLite,smoothstep(.60,.66,w)*.75);
         float sd=uHasS>.5?texture2D(uShore,(vW.xz-uShoreB.xy)/uShoreB.zw).r:0.; c=mix(c,cLite,smoothstep(.15,.8,sd)*.7);
         vec3 R=vec3(D.x,abs(D.y)+.015+(w-.5)*.10,D.z); float F=pow(1.-clamp(-D.y,0.,1.),4.); c=mix(c,skyAt(normalize(R),1.6)*vec3(.86,.96,1.),F*uMir);
         float cr=smoothstep(.030,.0,abs(b-.62-.05*sin(p.x*.7)))*smoothstep(.52,.62,a); c=mix(c,cFoam,cr*.7*smoothstep(260.,30.,d));
         float ed=sd+.10*sin(uTime*1.1+vW.x*.35+vW.z*.28)+.06*(b-.5); c=mix(c,cFoam,max(smoothstep(.80,.84,ed),smoothstep(.04,.02,abs(ed-.66))*.7)*uHasS);
-        c+=c*lamps(vW,0.)*.6; c=c*mix(vec3(1.),uShB,uDark); c=veil(c,d*.6); gl_FragColor=vec4(vec3(okp(c.r),okp(c.g),okp(c.b)),1.); }` });
+        c+=c*lamps(vW,0.)*.6; c=c*mix(vec3(1.),uShB,uDark); c=veil(c,d*.6); c=mix(c,uVeil,smoothstep(200.,430.,d)); gl_FragColor=vec4(vec3(okp(c.r),okp(c.g),okp(c.b)),1.); }` });
 }
 // Leaves, grass and flowers: cards that turn to the camera but take their light from the round shape they belong to.
 export function leafMaterial(tex) {

@@ -21,7 +21,7 @@ export class Player {
     if (this.slideT > 0) { this.slideT -= dt; const k = Math.exp(-(icy ? 0.6 : 3.2) * dt); this.vx *= k; this.vz *= k; if (this.slideT > 0.12) this.attack = 'pounce'; if (this.buf > 0) { const y = this.yaw; this.vx = Math.sin(y) * 11.5; this.vz = Math.cos(y) * 11.5; this.jump(9.6, { n: 2, kind: 'roll', flip: 1 }); this.slideT = 0; return; } }
     else if (this.crouch && sp > 3 && !this.fluff) { const k = Math.exp(-(icy ? 0.3 : 1.7) * dt); this.vx *= k; this.vz *= k; if (this.floor.ny < 0.985) { this.vx += this.floor.nx * 26 * dt; this.vz += this.floor.nz * 26 * dt; } this.yaw = dampAngle(this.yaw, Math.atan2(this.vx, this.vz), 8, dt); this.slid = true; }
     else { // walk and run
-      const top = (this.crouch ? 2.6 : s.run) * (this.fluff ? 0.55 : 1) * (1 + clamp(-(this.floor.nx * i.x + this.floor.nz * i.z) * -0.5, -0.25, 0.25)), want = im * top, turn = im > 0.05 && sp > 0.5 ? wrapAngle(iy - Math.atan2(this.vx, this.vz)) : 0;
+      const top = (this.crouch ? 2.6 : s.run) * (this.drag || 1) * (this.fluff ? 0.55 : 1) * (1 + clamp(-(this.floor.nx * i.x + this.floor.nz * i.z) * -0.5, -0.25, 0.25)), want = im * top, turn = im > 0.05 && sp > 0.5 ? wrapAngle(iy - Math.atan2(this.vx, this.vz)) : 0;
       if (Math.abs(turn) > 2.2 && sp > 5.5 && this.skid <= 0 && !icy) { this.skid = 0.16; this.e('skid'); }
       if (this.skid > 0) { this.skid -= dt; const k = Math.exp(-13 * dt); this.vx *= k; this.vz *= k; if (this.buf > 0 && im > 0.3) { this.yaw = iy; this.vx = Math.sin(iy) * 5; this.vz = Math.cos(iy) * 5; this.skid = 0; this.jump(15.4, { n: 3, kind: 'side', flip: 1 }); return; } }
       else { const ac = (sp > want + 0.5 ? 16 : 36) * (icy ? 0.22 : 1), wx = Math.sin(iy) * want, wz = Math.cos(iy) * want, dx = wx - this.vx, dz = wz - this.vz, d = Math.hypot(dx, dz), m = Math.min(d, ac * dt * (im < 0.05 && !icy ? 1.15 : 1)); if (d > 1e-5) { this.vx += (dx / d) * m; this.vz += (dz / d) * m; } if (im > 0.05) this.yaw = dampAngle(this.yaw, iy, icy ? 6 : 15, dt); }
@@ -29,7 +29,7 @@ export class Player {
     if (this.floor.ny < 0.74 && s.grip < 2 && !(this.floor.flags & F.CLIMB)) { this.vx += this.floor.nx * 30 * dt; this.vz += this.floor.nz * 30 * dt; }
     if (this.buf > 0) { const sp2 = this.speed;
       if (this.moonT > 0 && s.ab.moon) { this.jump(21.5, { n: 3, kind: 'moon', spin: 1 }); this.moonT = 0; return; }
-      if (this.crouch && sp2 > 5) { const y = this.yaw; const v = Math.max(13.2, sp2 + 3); this.vx = Math.sin(y) * v; this.vz = Math.cos(y) * v; this.jump(9.3, { n: 2, kind: 'long' }); this.chain = 0; return; }
+      if (this.crouch && sp2 > 5) { const y = this.yaw; const v = Math.max(14.2, sp2 + 3.4); this.vx = Math.sin(y) * v; this.vz = Math.cos(y) * v; this.jump(10.2, { n: 2, kind: 'long' }); this.chain = 0; return; }
       if (this.crouch) { this.vx = -Math.sin(this.yaw) * 3.2; this.vz = -Math.cos(this.yaw) * 3.2; this.jump(15.9, { n: 3, kind: 'back', flip: -1 }); this.chain = 0; return; }
       this.chain = this.chainT > 0 && sp2 > 3.2 ? (this.chain % 3) + 1 : 1; const n = this.chain; this.jump([0, 11.7, 13.9, 17.2][n], { n, flip: n === 3 ? 1 : 0 }); return; }
     if (i.actP) this.pounce(im, iy);
@@ -94,7 +94,7 @@ export class Player {
     this.near = this.st === 'ground' || this.y - c.floor(this.x, this.y + 0.2, this.z).y < 0.3;
   }
   land(f) {
-    const v = -this.vy, st = this.st, fall = this.top - this.y; Object.assign(this.floor, f); this.on = f.mover; if (f.mover?.onLand?.(this, v, st)) return true; if (f.flags & F.BOUNCE) { const hi = st === 'slamming' ? 24 : this.held || this.buf > 0 ? 20 : 16.5; this.vy = hi; this.st = 'air'; this.cut = true; this.launch = 0; this.on = null; this.spin = 1; this.pounced = false; this.air2 = 0; this.darts = 0; this.glideT = this.s.glide; this.floatT = this.s.float; this.top = this.y; this.e('bounce', { v: hi }); return true; }
+    const v = -this.vy, st = this.st, fall = this.top - this.y; Object.assign(this.floor, f); this.on = f.mover; if (st === 'darting') return false; if (f.mover?.onLand?.(this, v, st)) return true; if (f.flags & F.BOUNCE) { const hi = st === 'slamming' ? 24 : this.held || this.buf > 0 ? 20 : 16.5; this.vy = hi; this.st = 'air'; this.cut = true; this.launch = 0; this.on = null; this.spin = 1; this.pounced = false; this.air2 = 0; this.darts = 0; this.glideT = this.s.glide; this.floatT = this.s.float; this.top = this.y; this.e('bounce', { v: hi }); return true; }
     this.st = 'ground'; this.vy = 0; this.coyote = 0; this.chainT = 0.24; this.spin = this.flip = 0; this.glide = false; this.wall = null; if (this.fluff && !this.s.ab.purr) this.fluff = 0;
     if (st === 'bunting') { this.st = 'bunting'; return false; } if (st === 'slamming') { this.moonT = 0.34; this.chain = 0; this.chainT = 0; this.stun = 0.10; this.e('slam', { v }); } else { this.e('land', { v, st, fall }); if (st === 'pouncing') { this.slideT = 0.3; this.chain = 0; } } return false;
   }

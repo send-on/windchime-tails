@@ -86,6 +86,8 @@ def glaze():   # porcelain with faint blue brush flowers
             cv2.circle(a,(int(x+ox),int(y+oy)),int(R*.24),C(0x6f97c8).tolist(),-1,cv2.LINE_AA)
         wrapd(a,fl)
     save('glaze',marks(kuw(a.astype(np.float32),4),strokes(112,160,60,12,.3,1.),noise(113,512,512,3,3),(.03,.03,.02)))
+def plaster():   # smooth limewash, brushed on by hand
+    n=noise(141,512,512,3,3); m=noise(142,512,512,7,5); a=mix(C(0xf1e6d2),C(0xfffaf0),ss(.3,.7,n)); a=mix(a,C(0xe6d6be),ss(.60,.78,m)*.55); a=kuw(a.astype(np.float32),7); save('plaster',marks(a,strokes(143,420,60,13,.25,1.1),noise(144,512,512,3,3),(.035,.035,.03)))
 def scale():   # round roof tiles, plain so that tint sets the colour
     v=np.zeros((512,512),np.float32); s=np.zeros((512,512),np.float32); r=rng(121)
     for j in range(9,-2,-1):
@@ -142,6 +144,6 @@ SK={'hub':dict(DAY,seed=21,grad=[(0,0xd9efe9),(4,0xb5e0ec),(12,0x7cc4e8),(24,0x4
  'hollow':dict(seed=25,stars=1,cloud=(0x6f86c0,0x5a70ae,0x43589a,0x2f4180),haze=0x32487e,grad=[(0,0x3a5a90),(5,0x2c4a86),(14,0x1f3672),(28,0x15265a),(46,0x0c1840)],big=[(30,900,360),(150,1000,420),(270,800,300)],high=3,land=[(80,6.,0,360,(0x1f3a62,0x274a72,0x1a3158),2.)]),
  'hush':dict(seed=26,cloud=(0xfff4e6,0xf3cfd8,0xb7a2d2,0x7a78b8),haze=0xd8b6d2,grad=[(0,0xffd9b8),(4,0xf3b2b6),(12,0xa88ac4),(25,0x5f68b4),(46,0x353f8c)],stars=0,big=[(20,1300,520),(90,1000,460),(160,1200,560),(230,1000,420),(300,1300,600)],low=34,high=4)}
 if __name__=='__main__':
-    F=[rock,dirt,bark,sand,cloth,check,stripe,biscuit,fur,moss,cloud,glaze,scale,glow]; J=[(f.__name__,f,()) for f in F]+[('sky-'+k,sky,(k,)) for k in SK]; w=sys.argv[1:]
+    F=[rock,dirt,bark,sand,cloth,check,stripe,biscuit,fur,moss,cloud,glaze,plaster,scale,glow]; J=[(f.__name__,f,()) for f in F]+[('sky-'+k,sky,(k,)) for k in SK]; w=sys.argv[1:]
     if w: J=[j for j in J if j[0] in w]
     with ProcessPoolExecutor(4) as p: [f.result() for f in [p.submit(j[1],*j[2]) for j in J]]; print('ok',len(J))
