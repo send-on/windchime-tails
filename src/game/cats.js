@@ -1,11 +1,11 @@
 // The three cats: how each one moves, what each one learns, and how levels are earned.
 export const ORDER = ['bowser', 'reggie', 'freya'];
 export const CATS = {
-  bowser: { name: 'Bowser', color: 0xf2a04c, tag: 'The strong one', line: 'Runs head first at everything. Crates, rocks and grumps fly.', run: 8.3, jump: 1, hearts: 4, voice: 1, special: 'Big Bunt', how: 'A head-first charge that smashes what is in the way',
+  bowser: { name: 'Bowser', color: 0xf2a04c, tag: 'The strong one', line: 'Runs head first at everything. Crates, rocks and grumps fly.', run: 8.3, jump: 1, hearts: 5, voice: 1, special: 'Big Bunt', how: 'A head-first charge that smashes what is in the way',
     learn: { 2: ['Rock Breaker', 'Big Bunt smashes cracked rocks', 'rock'], 4: ['Quake Paw', 'The slam shakes the ground all around and sets heavy drums ringing', 'quake'], 6: ['Moon Bounce', 'Jump right after a slam to fly sky high', 'moon'], 8: ['Long Charge', 'Keep holding to charge on and on, even over water', 'charge'] } },
-  reggie: { name: 'Reggie', color: 0xd9c8b4, tag: 'The fluffy one', line: 'Puffs up and floats like a dandelion. Hard to hurt, easy to hug.', run: 7.8, jump: 1.02, hearts: 5, voice: 0.84, special: 'Fluff Up', how: 'Puff up and float. Hold it in the air to drift',
+  reggie: { name: 'Reggie', color: 0xd9c8b4, tag: 'The fluffy one', line: 'Puffs up and floats like a dandelion. Hard to hurt, easy to hug.', run: 7.8, jump: 1.02, hearts: 6, voice: 0.84, special: 'Fluff Up', how: 'Puff up and float. Hold it in the air to drift',
     learn: { 2: ['Big Float', 'Floats twice as long', 'float'], 4: ['Warm Purr', 'Fluff up on the ground to purr: heals, and wakes sleeping buds', 'purr'], 6: ['Cloud Step', 'Jump once more out of a float', 'step'], 8: ['Fluff Shield', 'While puffed up, everything bounces off', 'shield'] } },
-  freya: { name: 'Freya', color: 0xb9c3cf, tag: 'The quick one', line: 'Here, there, up on the roof already. Darts faster than you can blink.', run: 9.3, jump: 1, hearts: 3, voice: 1.28, special: 'Dart', how: 'A lightning dash that slips through trouble',
+  freya: { name: 'Freya', color: 0xb9c3cf, tag: 'The quick one', line: 'Here, there, up on the roof already. Darts faster than you can blink.', run: 9.3, jump: 1, hearts: 4, voice: 1.28, special: 'Dart', how: 'A lightning dash that slips through trouble',
     learn: { 2: ['Air Dart', 'Dart once in the air', 'air'], 4: ['Double Jump', 'Jump again in mid-air', 'double'], 6: ['Wall Runner', 'Scramble up any wall for a moment', 'wall'], 8: ['Triple Dart', 'Three darts before touching the ground', 'three'] } },
 };
 export const XP = [0, 0, 45, 120, 230, 370, 540, 750, 1000, 1300, 1650]; // total needed for each level
