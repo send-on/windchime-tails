@@ -24,3 +24,6 @@ export const COURSES = {
 };
 export const RACES = Object.keys(COURSES), MEDALS = ['gold', 'silver', 'bronze'];
 export const medalOf = (id, t) => (!(t > 0) ? null : MEDALS.find((m) => t <= COURSES[id][m]) || 'done'), raceKey = (id, cat) => `race.${id}.${cat}`;
+// The race of the day flies one of the six with a small twist, so that a day is not the same as the last time that island came round.
+export const TWISTS = { plain: { name: '', line: '' }, small: { name: 'Small rings', line: 'The rings are smaller today.', r: 0.72 }, gusty: { name: 'Gusty', line: 'Every ring gives a big push today.', gust: 1 } };
+export function twisted(C, k) { const T = TWISTS[k]; if (!T || k === 'plain') return C; return { ...C, way: C.way.map(([x, y, z, o = {}]) => (o.via ? [x, y, z, o] : [x, y, z, { ...o, r: (o.r || 2.4) * (T.r || 1), gust: o.gust || T.gust }])) }; }
