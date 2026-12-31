@@ -6,7 +6,7 @@ export const PI = { day: I('<circle cx="12" cy="12" r="4.200" fill="currentColor
 export const PalsUI = {
   site() { const l = this.g.env.here || location; return `${l.origin}${l.pathname}`; },
   // the button on the title screen
-  todayBtn() { const P = this.g.pals, b = this.menuE.querySelector('[data-a=today]'); if (!P || !b) return; const m = P.mine('day'), p = P.place('day'); b.classList.toggle('new', !m); b.querySelector('small').textContent = m ? (p ? `${nth(p[0])} of ${p[1]}` : clock(m.t)) : `${COURSES[P.today.id].name}, with ${CATS[P.today.pet].name}`; },
+  todayBtn() { const P = this.g.pals, b = this.menuE.querySelector('[data-a=today]'); if (!P || !b) return; const m = P.mine('day'), p = P.place('day'); b.classList.toggle('new', !m); b.querySelector('small').textContent = m ? (p ? `${nth(p[0])} of ${p[1]}` : clock(m.t)) : `With ${CATS[P.today.pet].name}`; },
   // times, the fastest first. near: only that many rows, around your own
   times(k, near = 0) {
     const P = this.g.pals; let L = P.list(k).map((r, i) => ({ ...r, i: i + 1 })); const late = near || k !== 'day' ? [] : P.crew.filter((c) => !L.some((r) => r.p === c.p)); if (near && L.length > near) { const at = Math.max(0, L.findIndex((r) => r.me)), a = Math.min(L.length - near, Math.max(0, at - Math.ceil(near / 2) + 1)); L = L.slice(a, a + near); } if (!L.length && !late.length) return '';
