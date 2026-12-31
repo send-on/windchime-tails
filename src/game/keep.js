@@ -1,12 +1,14 @@
 // The shape of a saved game, shared by the page and the server that keeps it. Nothing here touches the screen.
-export const CATIDS = ['bowser', 'reggie', 'freya'];
-export const fresh = () => ({ v: 1, run: 0, cat: 'bowser', xp: { bowser: 0, reggie: 0, freya: 0 }, coins: 0, chimes: [], yarn: [], tins: [], gear: ['pack'], wear: { bowser: { back: 'pack' }, reggie: { back: 'pack' }, freya: { back: 'pack' } }, pack: { snack: 2, yarn: 1 }, quick: 'snack', flags: {}, met: [], area: 'hub', time: 0 });
+export const CATIDS = ['bowser', 'reggie', 'freya', 'monty', 'toka', 'moomoo', 'toby']; const each = (f) => Object.fromEntries(CATIDS.map((c) => [c, f(c)]));
+export const fresh = () => ({ v: 1, run: 0, cat: 'bowser', xp: each(() => 0), coins: 0, chimes: [], yarn: [], tins: [], gear: ['pack'], wear: each(() => ({ back: 'pack' })), pack: { snack: 2, yarn: 1 }, quick: 'snack', flags: {}, met: [], area: 'hub', time: 0 });
 export const niceName = (s) => String(s ?? '').normalize('NFKC').replace(/[^\p{L}\p{N} _'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14).trim(); export const nameKey = (s) => niceName(s).toLowerCase();
 const word = (s) => typeof s === 'string' && s.length < 40 && /^[A-Za-z][\w.]*$/.test(s) && !['constructor', 'prototype', 'toString', 'valueOf', 'hasOwnProperty'].includes(s), num = (v, m) => (Number.isFinite(v) ? Math.min(m, Math.max(0, v)) : 0), words = (a) => (Array.isArray(a) ? [...new Set(a.filter(word))].slice(0, 200) : []), obj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
 // Anything may come back from storage, so only what a save can hold gets through.
 export function clean(s) {
   s = obj(s); const d = fresh(), o = { v: 1, run: num(s.run, 9e12), cat: CATIDS.includes(s.cat) ? s.cat : 'bowser', xp: {}, coins: Math.floor(num(s.coins, 999999)), chimes: words(s.chimes), yarn: words(s.yarn), tins: words(s.tins), gear: words(s.gear), wear: {}, pack: {}, quick: word(s.quick) ? s.quick : null, flags: {}, met: words(s.met), area: word(s.area) ? s.area : 'hub', time: num(s.time, 9e12) }; if (!Array.isArray(s.gear)) o.gear = d.gear;
-  for (const c of CATIDS) { o.xp[c] = num(obj(s.xp)[c], 99999); const w = s.wear ? obj(obj(s.wear)[c]) : d.wear[c]; o.wear[c] = {}; for (const k in w) if (word(k) && word(w[k])) o.wear[c][k] = w[k]; }
+  // a friend who joined after this game was saved has been watching, so it knows half of what the best one does
+  const X = obj(s.xp), best = Math.max(0, ...CATIDS.map((c) => num(X[c], 99999)));
+  for (const c of CATIDS) { o.xp[c] = X[c] === undefined ? Math.floor(best / 2) : num(X[c], 99999); const w = s.wear && obj(s.wear)[c] ? obj(s.wear[c]) : d.wear[c]; o.wear[c] = {}; for (const k in w) if (word(k) && word(w[k])) o.wear[c][k] = w[k]; }
   const p = s.pack ? obj(s.pack) : d.pack; for (const k in p) if (word(k) && p[k] > 0) o.pack[k] = Math.floor(num(p[k], 99)); let n = 0; const f = obj(s.flags); for (const k in f) if (word(k) && n++ < 200) { const v = f[k]; if (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'boolean' || word(v)) o.flags[k] = v; } return o;
 }
 // Two copies of one game become one: nothing found is ever lost, and purse, backpack and clothes come from the copy played last.
