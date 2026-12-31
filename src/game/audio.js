@@ -37,7 +37,8 @@ export class Sound {
   paw(s, v = 1) { if (!this.c) return; const t = this.c.currentTime, f = [1100, 420, 1500, 700, 900, 500, 2300, 380][s] || 1100; this.noise(t, 0.028, 0.038 * v, f * (0.85 + Math.random() * 0.3), s === 1 ? 2.4 : 0.9); this.tone(s === 1 ? 170 : s === 6 ? 620 : 100, t, 0.045, 0.035 * v, 'sine', this.sfx, 60); }
   meow(p = 1, delay = 0, v = 0.13, d = 0.4) {
     if (!this.c) return; const c = this.c, t = c.currentTime + delay, o = c.createOscillator(), f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter(), g = c.createGain(), m = c.createGain(); d *= 0.85 + Math.random() * 0.3; o.type = 'sawtooth'; o.frequency.setValueAtTime(430 * p, t); o.frequency.linearRampToValueAtTime(690 * p, t + d * 0.3); o.frequency.linearRampToValueAtTime(400 * p, t + d); f1.type = f2.type = 'bandpass'; f1.Q.value = 5; f2.Q.value = 7; f1.frequency.setValueAtTime(500, t); f1.frequency.linearRampToValueAtTime(1050, t + d * 0.4); f1.frequency.linearRampToValueAtTime(560, t + d); f2.frequency.setValueAtTime(2300, t); f2.frequency.linearRampToValueAtTime(1500, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * 2.2, t + d * 0.22); g.gain.exponentialRampToValueAtTime(0.0008, t + d); m.gain.value = 0.6; o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(m); m.connect(g); g.connect(this.sfx); o.start(t); o.stop(t + d + 0.05); }
-  play(k, o = {}) { if (!this.c) return; try { FX[k]?.(this, this.c.currentTime, o, Math.random); } catch {} }
+  names() { return FX; }
+  play(k, o = {}) { if (!this.c) return; try { FX[k]?.(this, this.c.currentTime, o, Math.random); } catch (e) { this.bad = e; } }
   sleep(on) { if (!this.c) return; on ? this.c.suspend() : this.c.resume(); }
 }
 const PEN = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
