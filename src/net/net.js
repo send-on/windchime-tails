@@ -1,4 +1,4 @@
-import { ROOMS, LETTERS } from './where.js'; import { AREAS } from '../world/areas/index.js'; import { CATS, ORDER } from '../game/cats.js'; import { GEAR, SLOTS } from '../game/items.js'; import { Cat } from '../cat/model.js'; import { poseCat } from '../game/pose.js'; import { clamp, damp, wrapAngle } from '../core/math.js'; import { S } from '../gfx/fx.js';
+import { ROOMS, LETTERS } from './where.js'; import { AREAS } from '../world/areas/index.js'; import { CATS, ORDER } from '../game/cats.js'; import { GEAR, SLOTS } from '../game/items.js'; import { Cat } from '../cat/model.js'; import { poseCat } from '../game/pose.js'; import { clamp, damp, wrapAngle } from '../core/math.js'; import { S } from '../gfx/fx.js'; import { niceName } from '../game/keep.js';
 // Playing with friends. Everyone runs their own game and owns their own cat; notes say where each cat is and what it found.
 // Whatever comes from another player is checked before it is used: numbers must be numbers, names must be ones the game knows.
 const ST = ['ground', 'air', 'climb', 'swim', 'slamming', 'pouncing', 'bunting', 'darting', 'wall'], ADJ = ['Fluffy', 'Sleepy', 'Brave', 'Tiny', 'Speedy', 'Cozy', 'Sunny', 'Bouncy', 'Curious', 'Fancy', 'Jolly', 'Mighty'], own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), WHY = { 4001: 'That room already has four cats', 4004: 'No room with that code is open', 4005: 'The room was quiet for a while, so it closed', 4002: 'The room closed', 4003: 'The room closed' };
@@ -6,7 +6,7 @@ const FL = { fluff: 1, glide: 2, crouch: 4, sliding: 8, mantle: 32, inside: 256 
 export class Net {
   constructor(g) { this.g = g; this.on = false; this.status = ''; this.code = ''; this.peers = new Map(); this.adj = (Math.random() * ADJ.length) | 0; this.sent = ''; this.T = 0; this.hits = 0; this.tags = new Map(); this.url = g.env.rooms || ROOMS; }
   get can() { return !!this.url; }
-  name(q) { return `${ADJ[q.adj] || ADJ[0]} ${CATS[q.cat].name}`; }
+  name(q) { const n = q.me ? this.g.save.name : q.nick; if (n) return n; return `${ADJ[q.adj] || ADJ[0]} ${CATS[q.cat].name}`; }
   me() { return { cat: this.g.p?.id || this.g.save.cat, area: this.g.save.area, adj: this.adj, me: true }; }
   list() { return [this.me(), ...this.peers.values()].filter((q) => q.cat).map((q) => ({ cat: q.cat, area: q.area, name: q.me ? `${this.name(q)} (you)` : this.name(q), me: q.me, i: q.i })); }
   link() { const l = this.g.env.here || location; return `${l.origin}${l.pathname}?room=${this.code}`; }
@@ -21,7 +21,7 @@ export class Net {
   gone(q) { q.c?.group.removeFromParent(); q.c?.skin?.skeleton?.dispose?.(); q.c = null; }
   put(t) { if (this.on && this.ws?.readyState === 1) this.ws.send(t); }
   // --- telling
-  moved() { if (!this.on) return; const g = this.g, w = g.save.wear[g.p.id] || {}; this.put('a' + JSON.stringify([g.p.id, g.L?.id || 'hub', this.adj, SLOTS.map((k) => w[k] || 0)])); this.sent = ''; }
+  moved() { if (!this.on) return; const g = this.g, w = g.save.wear[g.p.id] || {}; this.put('a' + JSON.stringify([g.p.id, g.L?.id || 'hub', this.adj, SLOTS.map((k) => w[k] || 0), g.save.name])); this.sent = ''; }
   say(k, v) { if (this.peers.size) this.put('e' + JSON.stringify(v === undefined ? [k] : [k, v])); }
   found(k, v) { this.say(k, v); }
   tick(dt) {
@@ -38,7 +38,7 @@ export class Net {
     else if (k === 'p' && q.cat) this.pos(q, b); else if (k === 'e' && q.cat) { const [e, v] = JSON.parse(b); this.event(q, e, v); }
   }
   peer(i) { if (!(i >= 1 && i <= 4) || i === this.i) return null; let q = this.peers.get(i); if (!q) this.peers.set(i, (q = { i, x: 0, y: -99, z: 0, tx: 0, ty: -99, tz: 0, vx: 0, vy: 0, vz: 0, yaw: 0, st: 'air', airT: 0, inv: 0, floor: { nx: 0, ny: 1, nz: 0, surf: 0, flags: 0 }, age: 9, cheer: 0, im: 0 })); return q; }
-  who(q, s) { const a = JSON.parse(s); if (!Array.isArray(a) || !ORDER.includes(a[0]) || !own(AREAS, a[1])) return; if (q.cat !== a[0]) { this.gone(q); } if (q.area !== a[1]) q.fresh = true; q.cat = a[0]; q.area = a[1]; q.adj = own(ADJ, String(a[2])) ? +a[2] : 0; q.wear = {}; if (Array.isArray(a[3])) SLOTS.forEach((k, i) => { const id = a[3][i]; if (own(GEAR, id) && GEAR[id].slot === k) q.wear[k] = id; }); q.dressed = false; }
+  who(q, s) { const a = JSON.parse(s); if (!Array.isArray(a) || !ORDER.includes(a[0]) || !own(AREAS, a[1])) return; if (q.cat !== a[0]) { this.gone(q); } if (q.area !== a[1]) q.fresh = true; q.cat = a[0]; q.area = a[1]; q.adj = own(ADJ, String(a[2])) ? +a[2] : 0; q.nick = niceName(typeof a[4] === 'string' ? a[4] : ''); q.wear = {}; if (Array.isArray(a[3])) SLOTS.forEach((k, i) => { const id = a[3][i]; if (own(GEAR, id) && GEAR[id].slot === k) q.wear[k] = id; }); q.dressed = false; }
   pos(q, b) { const a = b.split(',').map(Number); if (a.length !== 12 || a.some((v) => !Number.isFinite(v) || Math.abs(v) > 1e6)) return; q.tx = a[0] / 100; q.ty = a[1] / 100; q.tz = a[2] / 100; q.vx = clamp(a[3] / 10, -40, 40); q.vy = clamp(a[4] / 10, -40, 40); q.vz = clamp(a[5] / 10, -40, 40); q.yaw = a[6] / 100; const st = ST[a[7]] || 'air', f = a[8] | 0; for (const k in FL) q[k] = !!(f & FL[k]); q.slideT = f & 16 ? 0.1 : 0; q.stun = f & 64 ? 1 : 0; q.lit = !!(f & 128); q.inv = q.stun ? 1.5 : 0; q.flip = clamp(a[9], -2, 2); q.spin = clamp(a[10] / 10, 0, 1); if (a[11] !== q.hits) { q.hits = a[11]; if (st === 'air') q.airT = 0; if (st === 'air' && q.vy > 6 && q.c) q.c.rig.sq.v += 6; } if (st === 'ground' && q.st !== 'ground' && q.c) q.c.rig.sq.v -= 6; q.st = st; q.age = 0; if (q.fresh || Math.hypot(q.tx - q.x, q.ty - q.y, q.tz - q.z) > 9) { q.x = q.tx; q.y = q.ty; q.z = q.tz; q.fresh = false; } }
   // the world is shared where it matters: chimes, yarn, the wind, the tea and the lamps
   event(q, e, v) {

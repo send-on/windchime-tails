@@ -1,9 +1,17 @@
-import { ORDER } from './cats.js';
+import { fresh, clean, merge, niceName, nameKey } from './keep.js'; import { ROOMS } from '../net/where.js';
 export const store = { get(k, d) { try { const v = localStorage.getItem('wt.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('wt.' + k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem('wt.' + k); } catch {} } };
-const fresh = () => ({ v: 1, cat: 'bowser', xp: { bowser: 0, reggie: 0, freya: 0 }, coins: 0, chimes: [], yarn: [], tins: [], gear: ['pack'], wear: { bowser: { back: 'pack' }, reggie: { back: 'pack' }, freya: { back: 'pack' } }, pack: { snack: 2, yarn: 1 }, quick: 'snack', flags: {}, met: [], area: 'hub', time: 0 });
-// Progress, kept on this device. Broken or old saves are mended rather than thrown away.
+const KEYS = Object.keys(fresh()), pick = (s) => { const o = {}; for (const k of KEYS) o[k] = s[k]; return o; };
+// Progress. It is always kept on this device. With a player name it is also kept online at resting points, so that it can go on anywhere.
 export class Save {
-  constructor(slot) { this.slot = slot; const d = fresh(), s = store.get('save.' + slot); if (s && typeof s === 'object') for (const k in d) { const v = s[k]; if (v === undefined || v === null || typeof v !== typeof d[k] || Array.isArray(v) !== Array.isArray(d[k])) continue; d[k] = k === 'xp' || k === 'wear' ? { ...d[k], ...v } : v; } if (!ORDER.includes(d.cat)) d.cat = 'bowser'; for (const k of ORDER) d.xp[k] = Number.isFinite(d.xp[k]) ? d.xp[k] : 0; Object.assign(this, d); this.isNew = !s; }
-  write() { const o = {}; for (const k in fresh()) o[k] = this[k]; o.time = Date.now(); store.set('save.' + this.slot, o); this.isNew = false; }
-  wipe() { store.del('save.' + this.slot); }
+  constructor(name, url) { this.name = niceName(name); this.slot = this.name && this.name !== 'main' ? 'n.' + nameKey(this.name) : 'main'; const s = store.get('save.' + this.slot); Object.assign(this, clean(s)); this.isNew = !s; this.away = ''; Object.defineProperty(this, 'url', { value: url ?? ROOMS.replace(/^ws/, 'http') }); }
+  get online() { return !!(this.name && this.url); }
+  write() { this.time = Date.now(); store.set('save.' + this.slot, pick(this)); this.isNew = false; this.dirty = true; }
+  wipe() { const run = Date.now(); Object.assign(this, fresh(), { run }); this.write(); return this.push(); }
+  take(d) { Object.assign(this, merge(pick(this), d)); store.set('save.' + this.slot, pick(this)); this.isNew = false; }
+  // up to the server. Called at resting points, never while running about
+  async push(last) { if (!this.online || !this.dirty) return; this.dirty = false; try { const r = await fetch(`${this.url}/save/${encodeURIComponent(nameKey(this.name))}`, { method: 'PUT', body: JSON.stringify(pick(this)), headers: { 'content-type': 'text/plain' }, keepalive: !!last }); if (!r.ok) throw 0; this.away = 'ok'; } catch { this.dirty = true; this.away = 'no'; } }
 }
+// What is kept under a name: a save, null when the name is free, or undefined when nobody could be asked
+export async function lookUp(name, url = ROOMS.replace(/^ws/, 'http'), ms = 4000) { if (!url) return undefined; const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(`${url}/save/${encodeURIComponent(nameKey(name))}`, { signal: c.signal, cache: 'no-store' }); if (!r.ok) return undefined; const j = await r.json(); return j.save ? clean(j.save) : null; } catch { return undefined; } finally { clearTimeout(t); } }
+export const here = (name) => { const s = store.get('save.n.' + nameKey(name)); return s ? clean(s) : null; };
+export { niceName, nameKey, merge };
