@@ -17,7 +17,7 @@ class Radish { constructor(o) { Object.assign(this, { r: 0.5, h: 0.9, far: 70, y
 export const HUB = {
   id: 'hub', name: 'Lowbell', sub: 'The village on the bay', sky: 'hub', zenith: [0.028, 0.196, 0.564], seed: 11, tune: 'hub', spawn: [0, null, 37, Math.PI], loading: 'Painting the village', floor: -8, yarnChime: 'hub.yarn',
   mood: { sun: [0.52, 0.72, 0.42], topA: 0xffffff, topB: 0xf6f2c4, sideC: 0xf2e6d4, pathC: 0xfff4e0, veil: 0xcfe9f0 },
-  menu: { at: [3.6, 4.0, 45.5], see: [0.3, 4.9, 30], fov: 46, cats: [[-1.9, null, 38.6, 0.15], [0.1, null, 38.2, 0.05], [2.0, null, 38.8, -0.12]] },
+  menu: { stage: [0.4, 38.4], face: 0.05, turn: 0.1, pitch: 0.12, fov: 44 },
   chimes: [{ id: 'hub.first', name: 'First Ring', hint: 'Up the path from the beach, where the biscuits lead' }, { id: 'hub.roof', name: 'Over the Rooftops', hint: 'Something glitters on the tallest chimney' }, { id: 'hub.light', name: 'The Quiet Lighthouse', hint: 'All the way up, on the rock across the bridge' }, { id: 'hub.gong', name: 'A Gong on the Sand', hint: 'Hit the gong on the beach, then run' }, { id: 'hub.radish', name: 'The Runaway Radishes', hint: 'The Bun brothers have lost their lunch' }, { id: 'hub.yarn', name: 'Five Balls of Yarn', hint: 'Somebody unravelled all over the village' }, { id: 'hub.drum', name: 'The Deep Drum', hint: 'The big drum by the tree needs a very heavy paw' }],
   build(L) {
     const k = L.kit, g = L.geo; g.solid(0, SF.grass, () => g.land(-66, -66, 66, 66, 1.65, hubH, { min: -2.2, path: (x, z) => { const h = hubH(x, z); return Math.max(smooth(3.1, 1.2, way(x, z)) * 0.95, h < 2.3 && h > -3 ? smooth(2.3, 1.7, h) : 0, smooth(8, 6, Math.hypot(x + 1, z - 11)) * 0.9); }, ao: (x, z) => 1 }));
