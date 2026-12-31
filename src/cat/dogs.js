@@ -3,7 +3,7 @@ import * as THREE from 'three'; import { flat } from '../gfx/paint.js';
 // k: how long its legs are against a cat's. sit: lean, height of the hips, how far the hind feet come forward
 export const DOG = {
   monty: { k: 1.08, sit: [0.92, 0.086, 0.100], wag: 0.8, eyes: [0xa8d8f4, 0x3f8cc8, 0x10202e, 0xf0f2f4], lid: 0x6c7484, collar: { web: 0xd8584c, clasp: 0xf2d070, tag: 'bone', tagC: 0xf2d070 } },
-  toka: { k: 1.06, sit: [0.92, 0.082, 0.100], wag: 0.7, eyes: [0xd09a58, 0x7a4a24, 0x1e120a, 0xf6ead8], lid: 0xd9a468, collar: { web: 0x3f8f86, clasp: 0xf2e2b0, tag: 'bone', tagC: 0xe8eef0 } },
+  toka: { k: 1.06, sit: [0.92, 0.082, 0.100], wag: 0.7, eyes: [0xd09a58, 0x7a4a24, 0x1e120a, 0xf6ead8], lid: 0xf0ebe8, collar: { web: 0x3f8f86, clasp: 0xf2e2b0, tag: 'bone', tagC: 0xe8eef0 } },
   moomoo: { k: 0.64, sit: [0.52, 0.076, 0.066], wag: 1.15, eyes: [0xb88450, 0x5e3a20, 0x140d08, 0xf2ece6], lid: 0x4a4858, collar: { web: 0xf2c14e, clasp: 0x7fb0c8, tag: 'bell', tagC: 0xf2c14e } },
   toby: { k: 0.62, sit: [0.52, 0.076, 0.066], wag: 0, eyes: [0xc08c52, 0x6a4020, 0x180e08, 0xf6ece0], lid: 0xe0955c, collar: { web: 0x5a78c8, clasp: 0xf2d070, tag: 'bone', tagC: 0xf2d070 } },
   totcho: { k: 0.62, sit: [0.52, 0.080, 0.066], wag: 0.9, eyes: [0xb8925c, 0x5e4426, 0x160e08, 0xf6ece0], lid: 0xc89a6a, collar: { web: 0xc86a94, clasp: 0xf2e2b0, tag: 'heart', tagC: 0xf2c14e } },
