@@ -1,5 +1,5 @@
-// The three cats and the four dogs: how each one moves, what each one learns, and how levels are earned.
-export const ORDER = ['bowser', 'reggie', 'freya', 'monty', 'toka', 'moomoo', 'toby'];
+// The three cats and the five dogs: how each one moves, what each one learns, and how levels are earned.
+export const ORDER = ['bowser', 'reggie', 'freya', 'monty', 'toka', 'moomoo', 'toby', 'totcho'];
 export const CATS = {
   bowser: { name: 'Bowser', color: 0xf2a04c, tag: 'The strong one', line: 'Runs head first at everything. Crates, rocks and grumps fly.', run: 8.3, jump: 1, hearts: 5, voice: 1, move: 'bunt', special: 'Big Bunt', how: 'A head-first charge that smashes what is in the way',
     learn: { 2: ['Rock Breaker', 'Big Bunt smashes cracked rocks', 'rock'], 4: ['Quake Paw', 'The slam shakes the ground all around and sets heavy drums ringing', 'quake'], 6: ['Moon Bounce', 'Jump right after a slam to fly sky high', 'moon'], 8: ['Long Charge', 'Keep holding to charge on and on, even over water', 'charge'] } },
@@ -16,6 +16,8 @@ export const CATS = {
     learn: { 2: ['Rock Roller', 'Rolls right through cracked rocks', 'rock'], 4: ['Round-Up', 'Biscuits come running while she rolls', 'round'], 6: ['Bouncy Ball', 'Jump out of a roll to fly high', 'bouncy'], 8: ['Long Roll', 'Rolls on and on, even over water', 'charge'] } },
   toby: { name: 'Toby', dog: 1, color: 0xe8a068, tag: 'The one with zoomies', line: 'Small legs, big feelings. Runs so fast he forgets the sea is wet.', run: 8.3, jump: 1, hearts: 5, voice: -1.4, move: 'zoom', special: 'Zoomies', how: 'A mad dash in every direction, even across water',
     learn: { 2: ['More Zoomies', 'The zoomies last nearly twice as long', 'long'], 4: ['Bum Bounce', 'A slam bounces him right back up', 'bum'], 6: ['Up The Wall', 'Scramble up any wall for a moment', 'wall'], 8: ['Super Sploot', 'Goes flat as a pancake and glides for ages', 'sploot'] } },
+  totcho: { name: 'Totcho', dog: 1, color: 0xecc89c, tag: 'The long-haired one', line: 'More fluff than corgi. One good twirl and the whole coat takes off.', run: 8.1, jump: 1, hearts: 6, voice: -1.3, move: 'twirl', special: 'Fluff Twirl', how: 'Spin until the fur lifts you up. Bumps everyone on the way',
+    learn: { 2: ['Long Twirl', 'Spins longer and rises higher', 'longtwirl'], 4: ['Brush-Up', 'Biscuits get swept in while twirling', 'round'], 6: ['Encore', 'Twirl twice before touching the ground', 'encore'], 8: ['Cushion Coat', 'So fluffy that one bump in a while does not count', 'cushion'] } },
 };
 export const XP = [0, 0, 45, 120, 230, 370, 540, 750, 1000, 1300, 1650]; // total needed for each level
 export const MAXL = 10;
@@ -24,5 +26,5 @@ export function abilities(id, level) { const o = {}; for (const l in CATS[id].le
 // everything that decides how a cat moves right now, from its level, what it wears and what it has eaten
 export function stats(id, level, wear = [], buffs = {}) {
   const c = CATS[id], s = { run: c.run, jump: c.jump, hearts: c.hearts + (level >= 3 ? 1 : 0) + (level >= 7 ? 1 : 0), glide: 0.9, glideV: 4.6, move: c.move, dog: !!c.dog, float: id === 'reggie' ? (level >= 2 ? 4.4 : 2.2) : 0, magnet: 1.3, xp: 1, luck: 1, power: 1 + (level >= 5 ? 0.5 : 0) + (level >= 9 ? 0.5 : 0), swim: 4.4, light: 0, sense: 0, grip: 1, soft: 0, thorns: 0, regen: 0, ab: abilities(id, level) };
-  if (s.ab.frost) s.grip = 2; if (s.ab.sure) s.grip = 2; if (s.ab.nose) s.sense = 1; if (s.ab.sploot) { s.glide = 3.4; s.glideV = 2.6; } s.run += level * 0.05; for (const g of wear) if (g?.fx) for (const k in g.fx) { if (typeof s[k] === 'number') s[k] += g.fx[k]; else s[k] = g.fx[k]; } if (buffs.zoom > 0) { s.run *= 1.28; s.jump *= 1.09; } if (buffs.feather > 0) { s.glide = 99; s.glideV = 1.4; } if (buffs.glow > 0) s.light = Math.max(s.light, 9); return s;
+  if (s.ab.frost) s.grip = 2; if (s.ab.sure) s.grip = 2; if (s.ab.nose) s.sense = 1; if (s.ab.sploot) { s.glide = 3.4; s.glideV = 1.9; } s.run += level * 0.05; for (const g of wear) if (g?.fx) for (const k in g.fx) { if (typeof s[k] === 'number') s[k] += g.fx[k]; else s[k] = g.fx[k]; } if (buffs.zoom > 0) { s.run *= 1.28; s.jump *= 1.09; } if (buffs.feather > 0) { s.glide = 99; s.glideV = 1.4; } if (buffs.glow > 0) s.light = Math.max(s.light, 9); return s;
 }

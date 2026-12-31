@@ -1,5 +1,5 @@
 // The shape of a saved game, shared by the page and the server that keeps it. Nothing here touches the screen.
-export const CATIDS = ['bowser', 'reggie', 'freya', 'monty', 'toka', 'moomoo', 'toby']; const each = (f) => Object.fromEntries(CATIDS.map((c) => [c, f(c)]));
+export const CATIDS = ['bowser', 'reggie', 'freya', 'monty', 'toka', 'moomoo', 'toby', 'totcho']; const each = (f) => Object.fromEntries(CATIDS.map((c) => [c, f(c)]));
 export const fresh = () => ({ v: 1, run: 0, cat: 'bowser', xp: each(() => 0), coins: 0, chimes: [], yarn: [], tins: [], gear: ['pack'], wear: each(() => ({ back: 'pack' })), pack: { snack: 2, yarn: 1 }, quick: 'snack', flags: {}, met: [], area: 'hub', time: 0 });
 export const niceName = (s) => String(s ?? '').normalize('NFKC').replace(/[^\p{L}\p{N} _'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14).trim(); export const nameKey = (s) => niceName(s).toLowerCase();
 const word = (s) => typeof s === 'string' && s.length < 40 && /^[A-Za-z][\w.]*$/.test(s) && !['constructor', 'prototype', 'toString', 'valueOf', 'hasOwnProperty'].includes(s), num = (v, m) => (Number.isFinite(v) ? Math.min(m, Math.max(0, v)) : 0), words = (a) => (Array.isArray(a) ? [...new Set(a.filter(word))].slice(0, 200) : []), obj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
